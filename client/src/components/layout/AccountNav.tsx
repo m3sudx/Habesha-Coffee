@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, User } from "lucide-react";
+import { LayoutDashboard, LogOut, User } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 
 // The login area of the header. Shows Log In / Sign Up for guests,
@@ -27,6 +27,11 @@ export function AccountNav({ variant }: { variant: "desktop" | "mobile" }) {
           <Link href="/account" className={item}>
             My Account
           </Link>
+          {user?.role === "admin" && (
+            <Link href="/admin" className={item}>
+              Admin Dashboard
+            </Link>
+          )}
           <button type="button" onClick={handleLogout} className={item}>
             Log out
           </button>
@@ -53,6 +58,15 @@ export function AccountNav({ variant }: { variant: "desktop" | "mobile" }) {
   if (status === "authenticated") {
     return (
       <div className="hidden items-center gap-1 sm:flex">
+        {user?.role === "admin" && (
+          <Link
+            href="/admin"
+            className="flex items-center gap-2 rounded-full bg-sand px-4 py-2 text-sm font-semibold text-forest hover:bg-sand-dark"
+          >
+            <LayoutDashboard size={16} aria-hidden="true" />
+            Admin
+          </Link>
+        )}
         <Link
           href="/account"
           className="flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-forest hover:text-terracotta"

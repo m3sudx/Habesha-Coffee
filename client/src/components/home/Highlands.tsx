@@ -1,15 +1,24 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Mountain } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import highlands from "@/assets/highlands.jpg";
 import { btnPrimary } from "@/components/ui/styles";
 
 export function Highlands() {
   return (
     <section className="bg-sand">
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-8 px-4 py-16 text-center sm:px-6 md:flex-row md:text-left">
-        <div className="flex h-28 w-28 flex-none items-center justify-center rounded-full bg-forest text-gold">
-          <Mountain size={52} strokeWidth={1.25} aria-hidden="true" />
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:gap-14">
+        <div className="relative aspect-3/2 overflow-hidden rounded-3xl shadow-md">
+          <Image
+            src={highlands}
+            alt="Coffee trees with ripe red cherries on a misty Ethiopian hillside"
+            fill
+            sizes="(min-width: 768px) 560px, 100vw"
+            placeholder="blur"
+            className="object-cover"
+          />
         </div>
-        <div className="flex flex-col items-center gap-4 md:items-start">
+        <div className="flex flex-col items-center gap-4 text-center md:items-start md:text-left">
           <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
             <span className="h-px w-8 bg-terracotta" aria-hidden="true" />
             Our Origin
