@@ -173,7 +173,7 @@ export function AdminDiscounts() {
             setPage(1);
             setStatus(e.target.value);
           }}
-          className={`${adminInput} w-auto`}
+          className={`${adminInput} w-auto!`}
         >
           <option value="">All codes</option>
           <option value="active">Active</option>
@@ -191,7 +191,7 @@ export function AdminDiscounts() {
       ) : (
         items && (
           <div className="overflow-x-auto rounded-2xl border border-sand-dark bg-cream">
-            <table className="w-full min-w-[640px]">
+            <table className="w-full min-w-160">
               <thead>
                 <tr>
                   <th className={th}>Code</th>

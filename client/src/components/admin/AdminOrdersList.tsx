@@ -70,7 +70,7 @@ export function AdminOrdersList() {
             setPage(1);
             setStatus(e.target.value);
           }}
-          className={`${adminInput} w-auto capitalize`}
+          className={`${adminInput} w-auto! capitalize`}
         >
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
@@ -92,7 +92,7 @@ export function AdminOrdersList() {
       ) : (
         orders && (
           <div className="overflow-x-auto rounded-2xl border border-sand-dark bg-cream">
-            <table className="w-full min-w-[640px]">
+            <table className="w-full min-w-160">
               <thead>
                 <tr>
                   <th className={th}>Order</th>

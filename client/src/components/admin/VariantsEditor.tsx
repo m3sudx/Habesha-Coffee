@@ -69,7 +69,7 @@ function VariantRow({
           inputMode="decimal"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          className={`${adminInput} w-28`}
+          className={`${adminInput} w-28!`}
         />
       </td>
       <td className={td}>
@@ -78,7 +78,7 @@ function VariantRow({
           inputMode="numeric"
           value={stock}
           onChange={(e) => setStock(e.target.value)}
-          className={`${adminInput} w-24`}
+          className={`${adminInput} w-24!`}
         />
       </td>
       <td className={td}>
@@ -87,7 +87,7 @@ function VariantRow({
           aria-label={`${variant.sku} is sold`}
           checked={active}
           onChange={(e) => setActive(e.target.checked)}
-          className="h-5 w-5 accent-[#1f3b2d]"
+          className="h-5 w-5 accent-forest"
         />
       </td>
       <td className={td}>
@@ -170,7 +170,7 @@ export function VariantsEditor({
         </p>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-sand-dark bg-cream">
-          <table className="w-full min-w-[560px]">
+          <table className="w-full min-w-140">
             <thead>
               <tr>
                 <th className={th}>Variant</th>
