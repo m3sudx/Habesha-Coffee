@@ -4,12 +4,12 @@ A full-stack e-commerce store for a fictional Ethiopian specialty coffee roaster
 
 It is a portfolio project, built to show a complete, production-style flow end to end: catalog, cart, discounts, payments, email, and an admin area. Payments run in Stripe **test mode**, so no real money moves.
 
-<!--  screenshots to docs/screenshots/ .
-![Home](docs/screenshots/home.png)
-![Shop](docs/screenshots/shop.png)
-![Cart](docs/screenshots/cart.png)
-![Admin dashboard](docs/screenshots/admin.png)
--->
+ **screenshots**
+![Home](docs/screenshots/home.jpg)
+![Shop](docs/screenshots/shop.jpg)
+![Cart](docs/screenshots/cart.jpg)
+![Admin dashboard](docs/screenshots/admin-dashboard.jpg)
+
 
 ## Features
 
