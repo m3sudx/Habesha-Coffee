@@ -10,6 +10,7 @@ import { UPLOADS_DIR } from "./config/uploads.js";
 import { apiLimiter } from "./middleware/rateLimit.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(cors({ origin: env.CLIENT_URL }));
 
