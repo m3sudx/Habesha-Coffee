@@ -2,7 +2,7 @@ import { pool } from "../../config/db.js";
 import { AppError } from "../../utils/error.js";
 import type { ProductQuery } from "./catalog.schema.js";
 
-
+// ORDER BY can't take a parameter, so user input only selects one of these fixed strings.
 const SORT_SQL: Record<ProductQuery["sort"], string> = {
   newest: "p.created_at DESC, p.id",
   name: "p.name ASC, p.id",
@@ -27,6 +27,8 @@ type ProductRow = {
   category_slug: string | null;
   price_from_cents: number;
   in_stock: boolean;
+  rating_avg: number | null;
+  review_count: number;
 };
 
 type VariantRow = {
@@ -52,6 +54,8 @@ function toProduct(row: ProductRow) {
       : null,
     priceFromCents: row.price_from_cents,
     inStock: row.in_stock,
+    // average is null until the first review
+    rating: { average: row.rating_avg, count: row.review_count },
   };
 }
 
@@ -97,7 +101,11 @@ export async function listProducts(query: ProductQuery) {
            p.image_url, p.created_at,
            c.name AS category_name, c.slug AS category_slug,
            MIN(v.price_cents) AS price_from_cents,
-           BOOL_OR(v.stock > 0) AS in_stock
+           BOOL_OR(v.stock > 0) AS in_stock,
+           (SELECT ROUND(AVG(r.rating), 1)::float8 FROM reviews r
+             WHERE r.product_id = p.id AND r.is_hidden = false) AS rating_avg,
+           (SELECT COUNT(*)::int FROM reviews r
+             WHERE r.product_id = p.id AND r.is_hidden = false) AS review_count
     FROM products p
     LEFT JOIN categories c ON c.id = p.category_id
     JOIN product_variants v ON v.product_id = p.id AND v.is_active = true
@@ -135,7 +143,11 @@ export async function getProductBySlug(slug: string) {
     `SELECT p.id, p.name, p.slug, p.description, p.origin_info, p.roast_info,
             p.image_url,
             c.name AS category_name, c.slug AS category_slug,
-            0 AS price_from_cents, false AS in_stock
+            0 AS price_from_cents, false AS in_stock,
+            (SELECT ROUND(AVG(r.rating), 1)::float8 FROM reviews r
+              WHERE r.product_id = p.id AND r.is_hidden = false) AS rating_avg,
+            (SELECT COUNT(*)::int FROM reviews r
+              WHERE r.product_id = p.id AND r.is_hidden = false) AS review_count
      FROM products p
      LEFT JOIN categories c ON c.id = p.category_id
      WHERE p.slug = $1 AND p.is_active = true`,
