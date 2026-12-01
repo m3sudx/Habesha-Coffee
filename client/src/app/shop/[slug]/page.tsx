@@ -7,6 +7,8 @@ import { getProduct, getProducts } from "@/lib/api/catalog";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductImage } from "@/components/product/ProductImage";
 import { VariantPicker } from "@/components/product/VariantPicker";
+import { RatingLine } from "@/components/reviews/Stars";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -104,6 +106,15 @@ async function ProductContent({ params }: Props) {
               </p>
             )}
             <h1 className="mt-3 text-4xl font-medium sm:text-5xl">{product.name}</h1>
+            <div className="mt-3">
+              {product.rating.count > 0 ? (
+                <RatingLine rating={product.rating} size={18} href="#reviews" />
+              ) : (
+                <a href="#reviews" className="text-sm hover:text-terracotta">
+                  No reviews yet
+                </a>
+              )}
+            </div>
           </div>
 
           {product.description && <p className="text-lg">{product.description}</p>}
@@ -122,6 +133,8 @@ async function ProductContent({ params }: Props) {
           )}
         </div>
       </div>
+
+      <ReviewsSection slug={product.slug} productName={product.name} />
 
       {related.length > 0 && (
         <section className="mt-20" aria-label="Related coffees">

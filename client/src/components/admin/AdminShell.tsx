@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, Receipt, Tag } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Package, Receipt, Tag } from "lucide-react";
 
 const TABS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/orders", label: "Orders", icon: Receipt },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/discounts", label: "Discounts", icon: Tag },
+  { href: "/admin/reviews", label: "Reviews", icon: MessageSquare },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

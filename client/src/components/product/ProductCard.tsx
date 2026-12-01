@@ -3,6 +3,7 @@ import { ShoppingCart } from "lucide-react";
 import type { ProductSummary } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 import { btnPrimary } from "@/components/ui/styles";
+import { RatingLine } from "@/components/reviews/Stars";
 import { ProductImage } from "./ProductImage";
 
 export function ProductCard({ product }: { product: ProductSummary }) {
@@ -29,6 +30,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             {product.name}
           </Link>
         </h3>
+        <RatingLine rating={product.rating} size={14} />
         {product.description && (
           <p className="line-clamp-2 text-sm text-brown">{product.description}</p>
         )}

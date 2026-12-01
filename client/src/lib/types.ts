@@ -17,6 +17,7 @@ export type ProductSummary = {
   category: { name: string | null; slug: string } | null;
   priceFromCents: number;
   inStock: boolean;
+  rating: { average: number | null; count: number };
 };
 
 export type Variant = {
