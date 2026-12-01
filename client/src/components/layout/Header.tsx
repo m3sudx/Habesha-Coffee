@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { Logo } from "./Logo";
@@ -12,13 +15,25 @@ const NAV = [
 ];
 
 export function Header() {
-  return (
-    <header>
-      <div className="bg-forest px-4 py-2 text-center text-sm text-cream">
-        Single-origin Ethiopian coffee, roasted fresh
-      </div>
+  const [isScrolled, setIsScrolled] = useState(false);
 
-      <div className="border-b border-sand-dark bg-cream">
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <header className="sticky top-0 z-50">
+      <div
+        className={`border-b border-sand-dark transition-all duration-300 ${
+          isScrolled ? "bg-cream/80 backdrop-blur-md shadow-sm" : "bg-cream"
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Logo />
 
