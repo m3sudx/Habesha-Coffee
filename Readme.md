@@ -2,7 +2,6 @@
 
 A full-stack e-commerce store for a fictional Ethiopian specialty coffee roaster. Customers browse single-origin coffees, fill a cart (even as a guest), pay with Stripe, and follow their orders. Admins manage products, stock, discounts and orders from a built-in dashboard.
 
-It is a portfolio project, built to show a complete, production-style flow end to end: catalog, cart, discounts, payments, email, reviews, and an admin area. Payments run in Stripe **test mode**, so no real money moves.
 
 **Live demo:** https://habesha-coffee-indol.vercel.app (frontend on Vercel, API and database on Railway).
 To try the checkout, add a coffee to the cart, register an account, and pay with the Stripe test card `4242 4242 4242 4242` (any future date, any CVC).
