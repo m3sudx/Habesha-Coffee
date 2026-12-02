@@ -2,13 +2,29 @@
 
 A full-stack e-commerce store for a fictional Ethiopian specialty coffee roaster. Customers browse single-origin coffees, fill a cart (even as a guest), pay with Stripe, and follow their orders. Admins manage products, stock, discounts and orders from a built-in dashboard.
 
-It is a portfolio project, built to show a complete, production-style flow end to end: catalog, cart, discounts, payments, email, and an admin area. Payments run in Stripe **test mode**, so no real money moves.
+It is a portfolio project, built to show a complete, production-style flow end to end: catalog, cart, discounts, payments, email, reviews, and an admin area. Payments run in Stripe **test mode**, so no real money moves.
 
- **screenshots**
-![Home](docs/screenshots/home.jpg)
-![Shop](docs/screenshots/shop.jpg)
-![Cart](docs/screenshots/cart.jpg)
-![Admin dashboard](docs/screenshots/admin-dashboard.jpg)
+**Live demo:** https://habesha-coffee-indol.vercel.app (frontend on Vercel, API and database on Railway).
+To try the checkout, add a coffee to the cart, register an account, and pay with the Stripe test card `4242 4242 4242 4242` (any future date, any CVC).
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Home](docs/screenshots/home.jpg) | ![Shop](docs/screenshots/shop.jpg) |
+| **Home** | **Shop** |
+| ![Product](docs/screenshots/product.jpg) | ![Cart](docs/screenshots/cart.jpg) |
+| **Product page** | **Cart with a discount code** |
+| ![Checkout](docs/screenshots/checkout.jpg) | ![My orders](docs/screenshots/orders.jpg) |
+| **Checkout** | **My orders** |
+| ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) | ![Admin products](docs/screenshots/admin-product-edit.jpg) |
+| **Admin dashboard** | **Admin: edit a product** |
+| ![Admin orders](docs/screenshots/admin-orders.jpg) | ![Admin discounts](docs/screenshots/admin-discounts.jpg) |
+| **Admin orders** | **Admin discount codes** |
+| ![Product reviews](docs/screenshots/product-reviews.jpg) | ![Admin reviews](docs/screenshots/admin-reviews.jpg) |
+| **Ratings and verified-purchase reviews** | **Admin: review moderation** |
+
+<p align="center"><img src="docs/screenshots/mobile-home.jpg" width="240" alt="Mobile home"> &nbsp; <img src="docs/screenshots/mobile-product.jpg" width="240" alt="Mobile product page"></p>
 
 
 ## Features
@@ -19,6 +35,12 @@ It is a portfolio project, built to show a complete, production-style flow end t
 - Guest cart that is kept in the database and merged into the account cart on login
 - Discount codes (percent or fixed amount) with expiry and usage limits, checked on the server
 - Stock checks in the cart, so out-of-stock items cannot be bought
+
+**Reviews and ratings**
+- Star ratings on product cards and product pages, with a 1 to 5 star breakdown
+- Only customers with a paid order for a coffee can review it (verified purchase), one review per customer per coffee
+- Customers can edit or delete their own review; authors are shown as "First L."
+- Sorting (newest, highest, lowest) and pagination
 
 **Checkout and orders**
 - Stripe Checkout (hosted payment page), so card details never touch the server
@@ -32,6 +54,7 @@ It is a portfolio project, built to show a complete, production-style flow end t
 - Orders: search, filter by status, mark as shipped or delivered
 - Products: create and edit, product photo upload, sizes, prices and stock per variant
 - Discount codes: create, activate and deactivate
+- Reviews: search and filter, hide or show a review without deleting it, or delete it
 
 **Quality**
 - Input validation with zod on both the server and the forms
@@ -50,7 +73,8 @@ It is a portfolio project, built to show a complete, production-style flow end t
 | Auth | JWT, bcrypt |
 | Payments | Stripe Checkout and webhooks |
 | Email | Nodemailer (works with Mailtrap in development) |
-| Uploads | multer (local disk) |
+| Uploads | multer (disk or a mounted volume) |
+| Hosting | Vercel (frontend), Railway (API and PostgreSQL) |
 
 ## Project structure
 
@@ -59,14 +83,14 @@ Habesha-Coffee/
 ├── client/                 Next.js storefront and admin UI
 │   └── src/
 │       ├── app/            Routes (shop, cart, checkout, account, admin, content pages)
-│       ├── components/     UI by area (product, cart, checkout, orders, admin, layout)
+│       ├── components/     UI by area (product, reviews, cart, checkout, orders, admin, layout)
 │       ├── features/       Auth and cart state (React context)
 │       └── lib/            API client, types, formatting helpers
 └── server/                 Express API
     └── src/
         ├── config/         Env validation (zod), database pool, Stripe, mailer
         ├── middleware/     Auth, role checks, validation, rate limiting, errors
-        ├── modules/        auth, catalog, cart, discount, order, payment, admin
+        ├── modules/        auth, catalog, cart, discount, order, payment, review, admin
         │                   (each: route, controller, service, schema)
         └── db/             schema.sql and seed files
 ```
@@ -90,7 +114,13 @@ psql "postgres://USER:PASSWORD@localhost:5432/habesha_coffee" -f src/db/schema.s
 psql "postgres://USER:PASSWORD@localhost:5432/habesha_coffee" -f src/db/seed.sql
 ```
 
-Optional seeds: `seed-discounts.sql` adds sample discount codes, and `seed-images.sql` attaches the product photos (copy the images into `server/uploads/products/` first).
+Then add the reviews table:
+
+```bash
+psql "postgres://USER:PASSWORD@localhost:5432/habesha_coffee" -f src/db/reviews.sql
+```
+
+Optional seeds: `seed-discounts.sql` adds sample discount codes, `seed-images.sql` attaches the product photos, and `seed-reviews.sql` adds demo reviews (register at least one account first). The product photos ship in `server/seed-assets/products` and are copied into the uploads folder when the server starts.
 
 ### 2. Backend
 
@@ -105,13 +135,15 @@ Server environment variables:
 
 | Variable | Description |
 | --- | --- |
+| `NODE_ENV` | `development` (default) or `production` |
 | `PORT` | API port (default `5005`) |
 | `CLIENT_URL` | Frontend address, used for CORS and the Stripe return links (default `http://localhost:3000`) |
 | `DATABASE_URL` | PostgreSQL connection string |
 | `JWT_SECRET` | Random string of at least 32 characters |
 | `JWT_EXPIRES_IN` | Token lifetime (default `7d`) |
 | `STRIPE_SECRET_KEY` | Stripe test secret key (`sk_test_...`) |
-| `STRIPE_WEBHOOK_SECRET` | Printed by `stripe listen` (`whsec_...`) |
+| `STRIPE_WEBHOOK_SECRET` | Locally: printed by `stripe listen` (`whsec_...`). Deployed: the signing secret of the Stripe webhook destination |
+| `UPLOADS_DIR` | Where uploaded product photos are stored (default `./uploads`). On Railway it points at a mounted volume, for example `/data/uploads` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Email settings. If `SMTP_HOST` is empty, emails are skipped and the app still works |
 
 ### 3. Stripe webhook
@@ -169,9 +201,16 @@ All routes are under `/api`. Responses use the shape `{ success, data, paginatio
 | Discounts | `POST /discounts/validate` |
 | Orders | `POST /orders/checkout`, `GET /orders`, `GET /orders/:id` |
 | Payments | `POST /webhooks/stripe` |
-| Admin | `/admin/stats/overview`, `/admin/orders`, `/admin/products` (and variants and image), `/admin/discounts` |
+| Reviews | `GET /products/:slug/reviews`, `GET /products/:slug/reviews/me`, `POST /products/:slug/reviews`, `PATCH /reviews/:id`, `DELETE /reviews/:id` |
+| Admin | `/admin/stats/overview`, `/admin/orders`, `/admin/products` (and variants and image), `/admin/discounts`, `/admin/reviews` (list, hide or show) |
 
 Guests identify their cart with an `X-Cart-Session` header (a UUID kept in the browser). Logged-in users send `Authorization: Bearer <token>`.
+
+## Deployment
+
+- **Database and API on Railway.** The API service builds from the `server` folder (`npm run build`, `npm start`) with a PostgreSQL service and a volume mounted for product photos. The SQL files in `server/src/db` are loaded once into the Railway database.
+- **Frontend on Vercel.** The project root is `client`. `NEXT_PUBLIC_API_URL` points at the Railway API, and the API's `CLIENT_URL` points back at the Vercel address (it is used for CORS and the Stripe return links).
+- **Stripe webhook.** In the Stripe Dashboard, in test mode, add a webhook destination for `checkout.session.completed` that points at `https://<api-domain>/api/webhooks/stripe`, and put its signing secret into `STRIPE_WEBHOOK_SECRET`. Test and live mode have separate keys and separate webhooks.
 
 ## Design decisions
 
@@ -185,7 +224,7 @@ Guests identify their cart with an `X-Cart-Session` header (a UUID kept in the b
 
 This is a demo, and these are the things I would do before a real launch:
 
-- Store product images in cloud storage (S3 or similar) instead of local disk
+- Store product images in cloud storage (S3 or similar) instead of a single volume
 - Keep the login token in an httpOnly cookie instead of localStorage
 - Expire unpaid (pending) orders after a time limit
 - Handle delayed payment methods, and add admin cancel and refund
@@ -195,5 +234,5 @@ This is a demo, and these are the things I would do before a real launch:
 
 ## Author
 
- **Mesud**, full-stack developer.
+Built by **Mesud**, full-stack developer.
 [GitHub](https://github.com/m3sudx) · [LinkedIn](https://linkedin.com/in/m3sudx)
